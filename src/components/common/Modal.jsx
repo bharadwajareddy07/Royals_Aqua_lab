@@ -23,7 +23,7 @@ export default function Modal({ open, onClose, title, subtitle, size = 'md', chi
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-navy/50 backdrop-blur-[1px]" onClick={onClose} />
+      <div className="absolute inset-0 bg-[#49252F]/45" onClick={onClose} />
       <div
         className={`relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-brand-border bg-white shadow-elevated ${widths}`}
         role="dialog"

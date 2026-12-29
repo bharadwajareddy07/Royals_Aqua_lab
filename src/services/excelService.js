@@ -1,27 +1,39 @@
 import * as XLSX from 'xlsx';
-import { db } from '../database/db.js';
-import { createId } from '../utils/id.js';
 import { calculateWaterParameters } from '../calculations/waterParameters.js';
 import { parseNumericInput } from '../calculations/calculationUtils.js';
 
 export const MAX_EXCEL_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
 
+export const DEFAULT_EXCEL_MAPPING = {
+  tankNumber: 'B',
+  temperature: 'C',
+  ph: 'D',
+  co3Reading: 'E',
+  hco3Reading: 'G',
+  totalHardnessReading: 'J',
+  caHardnessReading: 'L',
+  tan: 'Q',
+  no2: 'T',
+  do: 'U',
+  salinity: '',
+};
+
 export const MAPPABLE_FIELDS = [
-  { key: 'tankNumber', label: 'Tank No / S.No', required: false },
-  { key: 'temperature', label: 'Temperature (°C)', required: false },
-  { key: 'ph', label: 'pH', required: false },
-  { key: 'co3Reading', label: 'CO3 Burette Reading (TV)', required: false },
-  { key: 'hco3Reading', label: 'HCO3 Burette Reading (TV)', required: false },
-  { key: 'totalHardnessReading', label: 'Total Hardness Burette (TV)', required: false },
-  { key: 'caHardnessReading', label: 'Ca Hardness Burette (TV)', required: false },
-  { key: 'tan', label: 'TAN (ppm)', required: false },
-  { key: 'no2', label: 'NO2 / Nitrite (ppm)', required: false },
-  { key: 'do', label: 'DO (ppm)', required: false },
-  { key: 'salinity', label: 'Salinity (ppt)', required: false },
+  { key: 'tankNumber', label: 'Tank No / S.No' },
+  { key: 'salinity', label: 'Salinity (ppt)' },
+  { key: 'temperature', label: 'Temperature (°C)' },
+  { key: 'ph', label: 'pH' },
+  { key: 'co3Reading', label: 'CO3 Burette (TV)' },
+  { key: 'hco3Reading', label: 'HCO3 Burette (TV)' },
+  { key: 'totalHardnessReading', label: 'Total Hardness (TV)' },
+  { key: 'caHardnessReading', label: 'Ca Hardness (TV)' },
+  { key: 'tan', label: 'TAN (ppm)' },
+  { key: 'no2', label: 'NO2 (ppm)' },
+  { key: 'do', label: 'DO (ppm)' },
 ];
 
 export function validateExcelFile(file) {
-  if (!file) throw new Error('Please select a file.');
+  if (!file) throw new Error('Please select an Excel file.');
   const ext = file.name.split('.').pop()?.toLowerCase();
   if (!['xlsx', 'xls'].includes(ext)) {
     throw new Error('Only .xlsx and .xls Excel workbooks are supported.');
@@ -71,7 +83,7 @@ export function indexToColLetter(idx) {
 
 export function extractSheetRows(workbook, sheetName, maxCols = 26) {
   const sheet = workbook.Sheets[sheetName];
-  if (!sheet) return { headers: [], rows: [], totalCols: 0 };
+  if (!sheet) return { columns: [], rows: [], totalCols: 0 };
 
   const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
   const totalCols = Math.min(
@@ -102,7 +114,7 @@ export function isCalculSheet(sheetName) {
 /**
  * Extracts the single sample directly from the Royals Aqua Lab `Calcul.` sheet layout.
  */
-export function extractFromCalculSheet(workbook, sheetName = 'Calcul.', calcOptions = {}) {
+export function extractFromCalculSheet(workbook, sheetName = 'Calcul.') {
   const sheet = workbook.Sheets[sheetName];
   if (!sheet) return [];
   const getCellVal = (ref) => (sheet[ref] ? sheet[ref].v : '');
@@ -117,19 +129,18 @@ export function extractFromCalculSheet(workbook, sheetName = 'Calcul.', calcOpti
     temperature: getCellVal('F19'),
   };
 
-  const result = calculateWaterParameters(rawInputs, calcOptions);
   return [
     {
       rowNumber: 1,
       tankNumber: '1',
       rawInputs,
-      manualExtras: {},
-      calculation: result,
+      manualExtras: { salinity: '', no2: '', do: '' },
+      calculation: calculateWaterParameters(rawInputs),
     },
   ];
 }
 
-export function computeMappedRows(rows, mapping, startRow = 3, calcOptions = {}) {
+export function computeMappedRows(rows, mapping, startRow = 3) {
   const results = [];
 
   for (const row of rows) {
@@ -159,35 +170,18 @@ export function computeMappedRows(rows, mapping, startRow = 3, calcOptions = {})
 
     if (!hasAnyReading) continue;
 
-    const calculation = calculateWaterParameters(rawInputs, calcOptions);
-    const manualExtras = {
-      no2: get('no2') !== '' ? String(get('no2')) : '',
-      do: get('do') !== '' ? String(get('do')) : '',
-      salinity: get('salinity') !== '' ? String(get('salinity')) : '',
-    };
-
     results.push({
       rowNumber: row.rowNumber,
-      tankNumber: String(get('tankNumber') || row.rowNumber - startRow + 1),
+      tankNumber: String(get('tankNumber') || results.length + 1),
       rawInputs,
-      manualExtras,
-      calculation,
+      manualExtras: {
+        salinity: get('salinity') !== '' ? String(get('salinity')) : '',
+        no2: get('no2') !== '' ? String(get('no2')) : '',
+        do: get('do') !== '' ? String(get('do')) : '',
+      },
+      calculation: calculateWaterParameters(rawInputs),
     });
   }
 
   return results;
-}
-
-export async function storeUploadedWorkbook({ file, reportId = null }) {
-  const record = {
-    id: createId('xlsx'),
-    reportId,
-    fileName: file.name,
-    fileSize: file.size,
-    fileType: file.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    fileBlob: file,
-    uploadedAt: new Date().toISOString(),
-  };
-  await db.uploadedFiles.put(record);
-  return record;
 }

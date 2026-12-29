@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 
 const ToastContext = createContext(null);
@@ -21,12 +21,15 @@ export function ToastProvider({ children }) {
     [dismiss]
   );
 
-  const api = {
-    success: (msg) => showToast(msg, 'success'),
-    error: (msg) => showToast(msg, 'error', 5200),
-    warning: (msg) => showToast(msg, 'warning', 4500),
-    info: (msg) => showToast(msg, 'info'),
-  };
+  const api = useMemo(
+    () => ({
+      success: (msg) => showToast(msg, 'success'),
+      error: (msg) => showToast(msg, 'error', 5200),
+      warning: (msg) => showToast(msg, 'warning', 4500),
+      info: (msg) => showToast(msg, 'info'),
+    }),
+    [showToast]
+  );
 
   return (
     <ToastContext.Provider value={api}>
@@ -37,7 +40,7 @@ export function ToastProvider({ children }) {
             success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
             error: 'border-red-200 bg-red-50 text-red-900',
             warning: 'border-amber-200 bg-amber-50 text-amber-900',
-            info: 'border-sky-200 bg-sky-50 text-sky-900',
+            info: 'border-brand-border bg-brand-blush text-navy',
           }[t.type];
           const Icon = {
             success: CheckCircle2,

@@ -4,8 +4,8 @@
   "description": "Offline-capable laboratory water analysis management, burette calculation, and PDF report system for Royals Aqua Lab.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F7FA",
-  "theme_color": "#142B45",
+  "background_color": "#F8F5F3",
+  "theme_color": "#49252F",
   "orientation": "any",
   "icons": [
     {

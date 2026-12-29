@@ -1,7 +1,22 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { formatDate } from '../utils/format.js';
 import { safeFileName } from '../utils/id.js';
+
+export const LAB_REPORT_INFO = {
+  labName: 'ROYALS AQUA LAB',
+  subtitle: 'WATER QUALITY ANALYSIS FISH & SHRIMP DISEASE DIAGNOSIS',
+  address: 'Tammi Raju Nagar ,Youth Club Road BHIMAVARAM-Pin-534204-Phone-8331029365',
+  reportHeading: 'WATER ANALYSIS REPORT',
+  inchargeLabel: 'Lab Incharge',
+  technicianLabel: 'Lab Technician',
+};
+
+function formatReportDate(value) {
+  if (!value) return '';
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+  return String(value);
+}
 
 function displayVal(val) {
   if (val === null || val === undefined || val === '') return '';
@@ -9,10 +24,10 @@ function displayVal(val) {
 }
 
 /**
- * Generates an A4 Landscape PDF reproducing Basic Report.docx layout.
- * Returns { blob, fileName, doc }.
+ * Generates an A4 Landscape PDF reproducing Basic Report.docx layout verbatim.
+ * Runs 100% in browser memory with zero storage or backend.
  */
-export function generateWaterAnalysisPdf({ report, customer, samples = [], settings = {} }) {
+export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
   const doc = new jsPDF({
     orientation: 'landscape',
     unit: 'mm',
@@ -24,15 +39,6 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
   const margin = 10;
   const innerWidth = pageWidth - margin * 2;
 
-  const labName = settings.labName || 'ROYALS AQUA LAB';
-  const subtitle = settings.subtitle || 'WATER QUALITY ANALYSIS FISH & SHRIMP DISEASE DIAGNOSIS';
-  const address =
-    settings.address || 'Tammi Raju Nagar ,Youth Club Road BHIMAVARAM-Pin-534204-Phone-8331029365';
-  const reportHeading = settings.reportHeading || 'WATER ANALYSIS REPORT';
-  const ranges = settings.optimumRanges || {};
-  const sig = settings.signatureSettings || {};
-  const datePattern = settings.dateFormat || 'dd/MM/yyyy';
-
   const drawFrame = () => {
     doc.setDrawColor(0, 0, 0);
     doc.setLineWidth(0.7);
@@ -41,14 +47,14 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
 
   drawFrame();
 
-  // Laboratory Header
+  // Laboratory Header (matching Basic Report.docx)
   let y = margin + 7;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(22);
-  doc.setTextColor(20, 43, 69); // #142B45
-  doc.text(labName, pageWidth / 2, y, { align: 'center' });
+  doc.setTextColor(20, 43, 69);
+  doc.text(LAB_REPORT_INFO.labName, pageWidth / 2, y, { align: 'center' });
 
-  // Blue subtitle banner
+  // Subtitle banner (matching Basic Report.docx)
   y += 4;
   const bannerW = innerWidth - 40;
   const bannerX = (pageWidth - bannerW) / 2;
@@ -60,15 +66,15 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(255, 255, 255);
-  doc.text(subtitle, pageWidth / 2, y + 5.7, { align: 'center' });
+  doc.text(LAB_REPORT_INFO.subtitle, pageWidth / 2, y + 5.7, { align: 'center' });
 
   // Address line (underlined)
   y += 14.5;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(0, 0, 0);
-  doc.text(address, pageWidth / 2, y, { align: 'center' });
-  const addrWidth = doc.getTextWidth(address);
+  doc.text(LAB_REPORT_INFO.address, pageWidth / 2, y, { align: 'center' });
+  const addrWidth = doc.getTextWidth(LAB_REPORT_INFO.address);
   doc.setLineWidth(0.3);
   doc.line((pageWidth - addrWidth) / 2, y + 0.8, (pageWidth + addrWidth) / 2, y + 0.8);
 
@@ -77,8 +83,8 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
   doc.setTextColor(192, 0, 0);
-  doc.text(reportHeading, pageWidth / 2, y, { align: 'center' });
-  const headW = doc.getTextWidth(reportHeading);
+  doc.text(LAB_REPORT_INFO.reportHeading, pageWidth / 2, y, { align: 'center' });
+  const headW = doc.getTextWidth(LAB_REPORT_INFO.reportHeading);
   doc.setDrawColor(192, 0, 0);
   doc.setLineWidth(0.35);
   doc.line((pageWidth - headW) / 2, y + 0.8, (pageWidth + headW) / 2, y + 0.8);
@@ -88,7 +94,6 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
   doc.setTextColor(0, 0, 0);
   doc.setFontSize(9.5);
 
-  const cust = customer || report.customerSnapshot || {};
   const labelX = margin + 4;
   const colonX = margin + 26;
   const valX = margin + 30;
@@ -97,33 +102,28 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
   doc.text('Name', labelX, y);
   doc.text(':', colonX, y);
   doc.setFont('helvetica', 'normal');
-  doc.text(displayVal(cust.name), valX, y);
+  doc.text(displayVal(customer.name), valX, y);
 
   doc.setFont('helvetica', 'bold');
-  doc.text('Date :', pageWidth - margin - 48, y);
+  doc.text('Date :', pageWidth - margin - 46, y);
   doc.setFont('helvetica', 'normal');
-  doc.text(formatDate(report.analysisDate, datePattern), pageWidth - margin - 36, y);
+  doc.text(formatReportDate(customer.analysisDate), pageWidth - margin - 34, y);
 
   y += 5.5;
   doc.setFont('helvetica', 'bold');
   doc.text('Village', labelX, y);
   doc.text(':', colonX, y);
   doc.setFont('helvetica', 'normal');
-  doc.text(displayVal(cust.village), valX, y);
-
-  doc.setFont('helvetica', 'bold');
-  doc.text('Report No :', pageWidth - margin - 48, y);
-  doc.setFont('helvetica', 'normal');
-  doc.text(displayVal(report.reportNumber), pageWidth - margin - 27, y);
+  doc.text(displayVal(customer.village), valX, y);
 
   y += 5.5;
   doc.setFont('helvetica', 'bold');
   doc.text('Phone', labelX, y);
   doc.text(':', colonX, y);
   doc.setFont('helvetica', 'normal');
-  doc.text(displayVal(cust.phone), valX, y);
+  doc.text(displayVal(customer.phone), valX, y);
 
-  // Table headers matching Basic Report.docx
+  // Exact 20-column table headers from Basic Report.docx
   const tableHead = [
     [
       { content: 'S.No', rowSpan: 2, styles: { valign: 'middle' } },
@@ -154,9 +154,9 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
     ],
   ];
 
-  // Build rows (minimum 4 rows to match Basic Report.docx look)
+  // Sample rows (minimum 4 rows matching Basic Report.docx)
   const bodyRows = samples.map((s, idx) => {
-    const wp = s.waterParameters || {};
+    const wp = s.results || {};
     return [
       String(idx + 1),
       displayVal(s.tankNumber),
@@ -185,29 +185,27 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
     bodyRows.push(Array(20).fill(''));
   }
 
-  // Optimum Range row (light yellow #FFF2CC, Do cell unshaded)
-  const optimumRow = [
+  // Exact Optimum Range row from Basic Report.docx
+  bodyRows.push([
     { content: 'Optimum Range', colSpan: 3, styles: { fillColor: [255, 242, 204], fontStyle: 'bold', halign: 'center' } },
-    { content: ranges.salinity ?? '5-25', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.ph ?? '7.5-8.5', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.alkalinityTotal ?? '100-300', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.co3 ?? '0-30', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.hco3 ?? '100-300', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.hardnessTotal ?? '300-3000', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.ca ?? 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.mg ?? 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.ammoniaTan ?? '< 0.5', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.ammoniaUnion ?? '< 0.2', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.no2 ?? '< 0.25', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.do ?? '4<', styles: { fillColor: [255, 255, 255], fontStyle: 'bold' } },
-    { content: ranges.na ?? 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.k ?? 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.h2s ?? '< 0.02', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.cl ?? '< 0.02', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-    { content: ranges.fe ?? '< 0.02', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
-  ];
-
-  bodyRows.push(optimumRow);
+    { content: '5-25', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '7.5-8.5', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '100-300', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '0-30', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '100-300', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '300-3000', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '< 0.5', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '< 0.2', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '< 0.25', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '4<', styles: { fillColor: [255, 255, 255], fontStyle: 'bold' } },
+    { content: 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: 'Salinity', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '< 0.02', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '< 0.02', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+    { content: '< 0.02', styles: { fillColor: [255, 242, 204], fontStyle: 'bold' } },
+  ]);
 
   autoTable(doc, {
     startY: y + 7,
@@ -235,26 +233,26 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
       lineWidth: 0.25,
     },
     columnStyles: {
-      0: { cellWidth: 9.5 },  // S.No
-      1: { cellWidth: 14 },   // Tank No
-      2: { cellWidth: 11 },   // DOC
-      3: { cellWidth: 12 },   // Sal
-      4: { cellWidth: 13 },   // pH
-      5: { cellWidth: 16 },   // Alk Total
-      6: { cellWidth: 12 },   // CO3
-      7: { cellWidth: 15 },   // HCO3
-      8: { cellWidth: 17 },   // Hard Total
-      9: { cellWidth: 13 },   // Ca++
-      10: { cellWidth: 13 },  // Mg++
-      11: { cellWidth: 13 },  // TAN
-      12: { cellWidth: 13.5 },// Union
-      13: { cellWidth: 13.5 },// No2
-      14: { cellWidth: 12.5 },// Do
-      15: { cellWidth: 13 },  // Na
-      16: { cellWidth: 13 },  // K
-      17: { cellWidth: 13.5 },// H2S
-      18: { cellWidth: 13 },  // Cl
-      19: { cellWidth: 13.5 },// Fe
+      0: { cellWidth: 9.5 },
+      1: { cellWidth: 14 },
+      2: { cellWidth: 11 },
+      3: { cellWidth: 12 },
+      4: { cellWidth: 13 },
+      5: { cellWidth: 16 },
+      6: { cellWidth: 12 },
+      7: { cellWidth: 15 },
+      8: { cellWidth: 17 },
+      9: { cellWidth: 13 },
+      10: { cellWidth: 13 },
+      11: { cellWidth: 13 },
+      12: { cellWidth: 13.5 },
+      13: { cellWidth: 13.5 },
+      14: { cellWidth: 12.5 },
+      15: { cellWidth: 13 },
+      16: { cellWidth: 13 },
+      17: { cellWidth: 13.5 },
+      18: { cellWidth: 13 },
+      19: { cellWidth: 13.5 },
     },
     didDrawPage: () => {
       drawFrame();
@@ -274,39 +272,36 @@ export function generateWaterAnalysisPdf({ report, customer, samples = [], setti
   doc.setTextColor(192, 0, 0);
   doc.text('Remarks and recommendation:-', margin + 2, footerY);
 
-  if (report.remarks && report.remarks.trim()) {
+  if (customer.remarks && customer.remarks.trim()) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(32, 43, 56);
-    const splitRemarks = doc.splitTextToSize(report.remarks.trim(), innerWidth - 8);
+    const splitRemarks = doc.splitTextToSize(customer.remarks.trim(), innerWidth - 8);
     doc.text(splitRemarks, margin + 4, footerY + 6.5);
   }
 
   const sigY = Math.max(footerY + 28, pageHeight - 30);
-
-  if (sig.inchargeImage) {
-    try {
-      doc.addImage(sig.inchargeImage, 'PNG', margin + 22, sigY - 16, 36, 13);
-    } catch {
-      // Ignore invalid optional image
-    }
-  }
-  if (sig.technicianImage) {
-    try {
-      doc.addImage(sig.technicianImage, 'PNG', pageWidth - margin - 62, sigY - 16, 36, 13);
-    } catch {
-      // Ignore invalid optional image
-    }
-  }
-
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setTextColor(112, 48, 160); // Purple matching original docx
-  doc.text(sig.inchargeLabel || 'Lab Incharge', margin + 40, sigY, { align: 'center' });
-  doc.text(sig.technicianLabel || 'Lab Technician', pageWidth - margin - 44, sigY, { align: 'center' });
+  doc.setTextColor(112, 48, 160);
+  doc.text(LAB_REPORT_INFO.inchargeLabel, margin + 40, sigY, { align: 'center' });
+  doc.text(LAB_REPORT_INFO.technicianLabel, pageWidth - margin - 44, sigY, { align: 'center' });
 
-  const fileName = `ROYALS_AQUA_REPORT_${safeFileName(report.reportNumber || 'DRAFT')}.pdf`;
+  const namePart = safeFileName(customer.name || 'Report');
+  const datePart = safeFileName(customer.analysisDate || new Date().toISOString().slice(0, 10));
+  const fileName = `ROYALS_AQUA_REPORT_${namePart}_${datePart}.pdf`;
   const blob = doc.output('blob');
 
-  return { blob, fileName, doc };
+  return { blob, fileName };
+}
+
+export function triggerDownload(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
