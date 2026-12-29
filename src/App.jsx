@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Droplets, RotateCcw, Check } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Droplets, RotateCcw, Check, Download } from 'lucide-react';
 import { ToastProvider, useToast } from './hooks/useToast.jsx';
 import LandingView from './components/workflow/LandingView.jsx';
 import StepCustomer from './components/workflow/StepCustomer.jsx';
@@ -32,6 +32,23 @@ function SessionApp() {
   const [customer, setCustomer] = useState(INITIAL_CUSTOMER);
   const [samples, setSamples] = useState([]);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   const handleClearSession = () => {
     setCustomer(INITIAL_CUSTOMER());
@@ -60,7 +77,17 @@ function SessionApp() {
             </div>
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                className="btn-secondary py-1.5 text-xs"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Install App
+              </button>
+            )}
             {started && (
               <button
                 type="button"

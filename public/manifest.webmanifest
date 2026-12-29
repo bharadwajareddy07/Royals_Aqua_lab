@@ -1,7 +1,7 @@
 {
-  "name": "Royals Aqua Lab — Water Analysis",
+  "name": "Royals Aqua Lab — Water Analysis Calculator",
   "short_name": "Royals Aqua Lab",
-  "description": "Offline-capable laboratory water analysis management, burette calculation, and PDF report system for Royals Aqua Lab.",
+  "description": "Offline-capable, temporary-session water analysis calculator and PDF report generator.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F8F5F3",
