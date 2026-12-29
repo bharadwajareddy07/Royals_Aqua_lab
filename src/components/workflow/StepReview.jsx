@@ -64,7 +64,8 @@ export default function StepReview({ samples, onChangeSamples, onBack, onNext })
         <div className="border-b border-brand-border bg-[#f1e5e5]/60 px-4 py-2.5 text-xs font-semibold text-navy">
           Original Input Readings (Read-Only Reference)
         </div>
-        <div className="overflow-x-auto">
+        {/* Desktop read-only table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[720px] text-center text-xs">
             <thead className="border-b border-brand-border bg-[#f8f5f3] font-medium text-brand-muted">
               <tr>
@@ -101,6 +102,27 @@ export default function StepReview({ samples, onChangeSamples, onBack, onNext })
             </tbody>
           </table>
         </div>
+
+        {/* Mobile read-only cards */}
+        <div className="divide-y divide-brand-border md:hidden">
+          {samples.map((s) => (
+            <div key={s.id} className="space-y-2 p-3.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-navy">Tank {s.tankNumber}</span>
+                <StatusBadge status={s.sourceType} label={s.sourceType === 'excel' ? 'Excel' : 'Manual'} />
+              </div>
+              <div className="grid grid-cols-4 gap-1.5 rounded-lg bg-[#f8f5f3] p-2 text-center">
+                <div><span className="block text-[10px] text-brand-muted">Temp</span><strong>{s.rawInputs?.temperature || '—'}</strong></div>
+                <div><span className="block text-[10px] text-brand-muted">pH</span><strong>{s.rawInputs?.ph || '—'}</strong></div>
+                <div><span className="block text-[10px] text-brand-muted">CO3 TV</span><strong>{s.rawInputs?.co3Reading || '—'}</strong></div>
+                <div><span className="block text-[10px] text-brand-muted">HCO3 TV</span><strong>{s.rawInputs?.hco3Reading || '—'}</strong></div>
+                <div><span className="block text-[10px] text-brand-muted">TH TV</span><strong>{s.rawInputs?.totalHardnessReading || '—'}</strong></div>
+                <div><span className="block text-[10px] text-brand-muted">CaH TV</span><strong>{s.rawInputs?.caHardnessReading || '—'}</strong></div>
+                <div className="col-span-2"><span className="block text-[10px] text-brand-muted">TAN</span><strong>{s.rawInputs?.tan || '—'}</strong></div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Editable Final Report Table */}
@@ -115,7 +137,8 @@ export default function StepReview({ samples, onChangeSamples, onBack, onNext })
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Desktop 20-column editable table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[1380px] border-collapse text-center text-xs">
             <thead>
               <tr className="border-b border-brand-border bg-[#f1e5e5]/70 font-semibold text-navy">
@@ -238,6 +261,85 @@ export default function StepReview({ samples, onChangeSamples, onBack, onNext })
               </tr>
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile editable cards — zero horizontal scroll */}
+        <div className="divide-y divide-brand-border md:hidden">
+          {samples.map((s, idx) => (
+            <div key={s.id} className="space-y-3 p-4">
+              <div className="text-sm font-semibold text-navy">
+                #{idx + 1} — Tank {s.tankNumber || '—'}
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label className="mb-0.5 block text-[11px] text-brand-muted">Tank No</label>
+                  <input
+                    type="text"
+                    value={s.tankNumber}
+                    onChange={(e) => updateMeta(idx, 'tankNumber', e.target.value)}
+                    className="input-field py-1.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-0.5 block text-[11px] text-brand-muted">DOC</label>
+                  <input
+                    type="text"
+                    value={s.doc ?? ''}
+                    onChange={(e) => updateMeta(idx, 'doc', e.target.value)}
+                    className="input-field py-1.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-0.5 block text-[11px] text-brand-muted">Sal (5-25)</label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={s.salinity ?? ''}
+                    onChange={(e) => updateMeta(idx, 'salinity', e.target.value)}
+                    className={`w-full rounded-lg border px-2.5 py-1.5 text-sm focus:border-brand-blue focus:outline-none ${cellStyle('salinity', s.salinity)}`}
+                  />
+                </div>
+                <div>
+                  <label className="mb-0.5 block text-[11px] text-brand-muted">pH (7.5-8.5)</label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={s.ph ?? ''}
+                    onChange={(e) => updateMeta(idx, 'ph', e.target.value)}
+                    className={`w-full rounded-lg border px-2.5 py-1.5 text-sm focus:border-brand-blue focus:outline-none ${cellStyle('ph', s.ph)}`}
+                  />
+                </div>
+                {[
+                  ['alkalinityTotal', 'Alk Total (100-300)'],
+                  ['co3', 'CO3 (0-30)'],
+                  ['hco3', 'HCO3 (100-300)'],
+                  ['hardnessTotal', 'Hard Total (300-3000)'],
+                  ['ca', 'Ca++ (Salinity)'],
+                  ['mg', 'Mg++ (Salinity)'],
+                  ['ammoniaTan', 'TAN (< 0.5)'],
+                  ['ammoniaUnion', 'Union (< 0.2)'],
+                  ['no2', 'No2 (< 0.25)'],
+                  ['do', 'Do (4<)'],
+                  ['na', 'Na (Salinity)'],
+                  ['k', 'K (Salinity)'],
+                  ['h2s', 'H2S (< 0.02)'],
+                  ['cl', 'Cl (< 0.02)'],
+                  ['fe', 'Fe (< 0.02)'],
+                ].map(([field, label]) => (
+                  <div key={field}>
+                    <label className="mb-0.5 block text-[11px] text-brand-muted">{label}</label>
+                    <input
+                      type="number"
+                      step="any"
+                      value={s.results?.[field] ?? ''}
+                      onChange={(e) => updateResult(idx, field, e.target.value)}
+                      className={`w-full rounded-lg border px-2.5 py-1.5 text-sm focus:border-brand-blue focus:outline-none ${cellStyle(field, s.results?.[field])}`}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="flex items-center justify-between border-t border-brand-border bg-[#f8f5f3] px-4 py-3">

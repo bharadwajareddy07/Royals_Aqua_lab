@@ -342,7 +342,8 @@ export default function StepReadings({ initialSamples = [], onBack, onCalculateN
             </button>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Desktop / Tablet spreadsheet table */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[1200px] border-collapse text-center text-xs">
               <thead>
                 <tr className="border-b border-brand-border bg-[#f1e5e5]/70 font-semibold text-navy">
@@ -415,6 +416,110 @@ export default function StepReadings({ initialSamples = [], onBack, onCalculateN
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile stacked cards — zero horizontal scroll */}
+          <div className="divide-y divide-brand-border md:hidden">
+            {manualRows.map((row, idx) => (
+              <div key={row.id} className="space-y-4 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-navy">
+                    Sample #{idx + 1} {row.tankNumber ? `— Tank ${row.tankNumber}` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setManualRows((prev) => (prev.length > 1 ? prev.filter((r) => r.id !== row.id) : prev))
+                    }
+                    disabled={manualRows.length <= 1}
+                    className="rounded p-1.5 text-brand-muted hover:bg-[#f1e5e5] hover:text-brand-error disabled:opacity-30"
+                    title="Remove sample"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div>
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-muted">
+                    Sample Info
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {[
+                      ['tankNumber', 'Tank No', 'text'],
+                      ['doc', 'DOC', 'text'],
+                      ['salinity', 'Salinity (ppt)', 'number'],
+                      ['temperature', 'Temp (°C)', 'number'],
+                      ['ph', 'pH', 'number'],
+                    ].map(([field, label, type]) => (
+                      <div key={field}>
+                        <label className="mb-0.5 block text-[11px] text-brand-muted">{label}</label>
+                        <input
+                          type={type}
+                          step="any"
+                          value={row[field]}
+                          onChange={(e) => updateManualCell(row.id, field, e.target.value)}
+                          className="input-field py-1.5 text-sm"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-muted">
+                    Burette Readings (TV) &amp; TAN
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {[
+                      ['co3Reading', 'CO3 TV'],
+                      ['hco3Reading', 'HCO3 TV'],
+                      ['totalHardnessReading', 'Total Hardness TV'],
+                      ['caHardnessReading', 'Ca Hardness TV'],
+                      ['tan', 'TAN (ppm)'],
+                    ].map(([field, label]) => (
+                      <div key={field}>
+                        <label className="mb-0.5 block text-[11px] text-brand-muted">{label}</label>
+                        <input
+                          type="number"
+                          step="any"
+                          value={row[field]}
+                          onChange={(e) => updateManualCell(row.id, field, e.target.value)}
+                          className="input-field py-1.5 text-sm"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-brand-muted">
+                    Other Parameters (Optional)
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {[
+                      ['no2', 'No2'],
+                      ['do', 'DO'],
+                      ['na', 'Na'],
+                      ['k', 'K'],
+                      ['h2s', 'H2S'],
+                      ['cl', 'Cl'],
+                      ['fe', 'Fe'],
+                    ].map(([field, label]) => (
+                      <div key={field}>
+                        <label className="mb-0.5 block text-[11px] text-brand-muted">{label}</label>
+                        <input
+                          type="number"
+                          step="any"
+                          value={row[field]}
+                          onChange={(e) => updateManualCell(row.id, field, e.target.value)}
+                          className="input-field py-1.5 text-sm"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="flex items-center justify-between border-t border-brand-border bg-[#f8f5f3] px-4 py-3">
@@ -569,50 +674,83 @@ export default function StepReadings({ initialSamples = [], onBack, onCalculateN
                     No sample rows with numeric readings found in <strong>{selectedSheet}</strong>.
                   </p>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[780px] text-center text-xs">
-                      <thead className="border-b border-brand-border bg-[#f1e5e5]/60 font-semibold text-navy">
-                        <tr>
-                          <th className="px-3 py-2">Pick</th>
-                          <th className="px-2 py-2">Row</th>
-                          <th className="px-2 py-2">Tank</th>
-                          <th className="px-2 py-2">Temp</th>
-                          <th className="px-2 py-2">pH</th>
-                          <th className="px-2 py-2">CO3</th>
-                          <th className="px-2 py-2">HCO3</th>
-                          <th className="px-2 py-2">T.Alk</th>
-                          <th className="px-2 py-2">T.Hard</th>
-                          <th className="px-2 py-2">Ca++</th>
-                          <th className="px-2 py-2">Mg++</th>
-                          <th className="px-2 py-2">UIA</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-brand-border">
-                        {excelParsedRows.map((r) => (
-                          <tr key={r.rowNumber}>
-                            <td className="px-3 py-2">
+                  <>
+                    {/* Desktop table */}
+                    <div className="hidden overflow-x-auto md:block">
+                      <table className="w-full min-w-[780px] text-center text-xs">
+                        <thead className="border-b border-brand-border bg-[#f1e5e5]/60 font-semibold text-navy">
+                          <tr>
+                            <th className="px-3 py-2">Pick</th>
+                            <th className="px-2 py-2">Row</th>
+                            <th className="px-2 py-2">Tank</th>
+                            <th className="px-2 py-2">Temp</th>
+                            <th className="px-2 py-2">pH</th>
+                            <th className="px-2 py-2">CO3</th>
+                            <th className="px-2 py-2">HCO3</th>
+                            <th className="px-2 py-2">T.Alk</th>
+                            <th className="px-2 py-2">T.Hard</th>
+                            <th className="px-2 py-2">Ca++</th>
+                            <th className="px-2 py-2">Mg++</th>
+                            <th className="px-2 py-2">UIA</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-brand-border">
+                          {excelParsedRows.map((r) => (
+                            <tr key={r.rowNumber}>
+                              <td className="px-3 py-2">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedRows.has(r.rowNumber)}
+                                  onChange={() => toggleExcelRow(r.rowNumber)}
+                                />
+                              </td>
+                              <td className="px-2 py-2 text-brand-muted">{r.rowNumber}</td>
+                              <td className="px-2 py-2 font-semibold text-navy">{r.tankNumber}</td>
+                              <td className="px-2 py-2">{r.rawInputs.temperature ?? ''}</td>
+                              <td className="px-2 py-2">{r.rawInputs.ph ?? ''}</td>
+                              <td className="px-2 py-2">{r.calculation.rounded.co3 ?? '—'}</td>
+                              <td className="px-2 py-2">{r.calculation.rounded.hco3 ?? '—'}</td>
+                              <td className="px-2 py-2 font-semibold">{r.calculation.rounded.alkalinityTotal ?? '—'}</td>
+                              <td className="px-2 py-2 font-semibold">{r.calculation.rounded.hardnessTotal ?? '—'}</td>
+                              <td className="px-2 py-2">{r.calculation.rounded.ca ?? '—'}</td>
+                              <td className="px-2 py-2">{r.calculation.rounded.mg ?? '—'}</td>
+                              <td className="px-2 py-2 font-semibold">{r.calculation.rounded.ammoniaUnion ?? '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile cards */}
+                    <div className="divide-y divide-brand-border md:hidden">
+                      {excelParsedRows.map((r) => (
+                        <label
+                          key={r.rowNumber}
+                          className="block cursor-pointer space-y-2 p-3.5 text-xs hover:bg-[#f8f5f3]"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="flex items-center gap-2 font-semibold text-navy">
                               <input
                                 type="checkbox"
                                 checked={selectedRows.has(r.rowNumber)}
                                 onChange={() => toggleExcelRow(r.rowNumber)}
                               />
-                            </td>
-                            <td className="px-2 py-2 text-brand-muted">{r.rowNumber}</td>
-                            <td className="px-2 py-2 font-semibold text-navy">{r.tankNumber}</td>
-                            <td className="px-2 py-2">{r.rawInputs.temperature ?? ''}</td>
-                            <td className="px-2 py-2">{r.rawInputs.ph ?? ''}</td>
-                            <td className="px-2 py-2">{r.calculation.rounded.co3 ?? '—'}</td>
-                            <td className="px-2 py-2">{r.calculation.rounded.hco3 ?? '—'}</td>
-                            <td className="px-2 py-2 font-semibold">{r.calculation.rounded.alkalinityTotal ?? '—'}</td>
-                            <td className="px-2 py-2 font-semibold">{r.calculation.rounded.hardnessTotal ?? '—'}</td>
-                            <td className="px-2 py-2">{r.calculation.rounded.ca ?? '—'}</td>
-                            <td className="px-2 py-2">{r.calculation.rounded.mg ?? '—'}</td>
-                            <td className="px-2 py-2 font-semibold">{r.calculation.rounded.ammoniaUnion ?? '—'}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                              Tank {r.tankNumber}
+                            </span>
+                            <span className="text-[11px] text-brand-muted">Row {r.rowNumber}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1.5 rounded-lg bg-[#f8f5f3] p-2 text-center">
+                            <div><span className="block text-[10px] text-brand-muted">pH</span><strong>{r.rawInputs.ph || '—'}</strong></div>
+                            <div><span className="block text-[10px] text-brand-muted">T.Alk</span><strong>{r.calculation.rounded.alkalinityTotal ?? '—'}</strong></div>
+                            <div><span className="block text-[10px] text-brand-muted">T.Hard</span><strong>{r.calculation.rounded.hardnessTotal ?? '—'}</strong></div>
+                            <div><span className="block text-[10px] text-brand-muted">Ca++</span><strong>{r.calculation.rounded.ca ?? '—'}</strong></div>
+                            <div><span className="block text-[10px] text-brand-muted">Mg++</span><strong>{r.calculation.rounded.mg ?? '—'}</strong></div>
+                            <div><span className="block text-[10px] text-brand-muted">UIA</span><strong>{r.calculation.rounded.ammoniaUnion ?? '—'}</strong></div>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </>
                 )}
               </div>
             </>
