@@ -35,13 +35,8 @@ export default function StepPreview({ customer, onUpdateRemarks, samples, onBack
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-navy">Report Preview &amp; Download PDF</h2>
-          <p className="text-xs text-brand-muted">
-            Preview matches the exact layout of Basic Report.docx. Nothing is stored after you close this tab.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-lg font-semibold text-navy">Report Preview</h2>
+        <div className="flex items-center gap-2">
           <button type="button" onClick={handlePrint} className="btn-secondary">
             <Printer className="h-4 w-4" />
             Print
@@ -53,15 +48,14 @@ export default function StepPreview({ customer, onUpdateRemarks, samples, onBack
         </div>
       </div>
 
-      {/* Inline remarks editor right before exporting */}
       <div className="card p-4">
-        <label className="label-text">Remarks &amp; Recommendations</label>
+        <label className="label-text">Remarks</label>
         <textarea
           rows={2}
           value={customer.remarks || ''}
           onChange={(e) => onUpdateRemarks(e.target.value)}
           className="input-field"
-          placeholder="Optional observations or recommendations printed on the PDF..."
+          placeholder="Optional observations or recommendations"
         />
       </div>
 

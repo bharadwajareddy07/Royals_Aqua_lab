@@ -18,11 +18,7 @@ export default function ReportPreview({ customer = {}, samples = [] }) {
   }
 
   return (
-    <div className="space-y-2">
-      <p className="text-[11px] text-brand-muted md:hidden">
-        Showing exact A4 landscape report layout — swipe sideways inside the box to inspect all 20 columns, or tap <strong>Download PDF</strong>.
-      </p>
-      <div className="max-w-full overflow-x-auto rounded-lg border border-brand-border bg-brand-bg p-3">
+    <div className="max-w-full overflow-x-auto rounded-lg border border-brand-border bg-brand-bg p-2 sm:p-3">
       <div className="mx-auto min-w-[960px] border-2 border-black bg-white p-5 text-black">
         {/* Branding Header */}
         <div className="text-center">
@@ -160,7 +156,6 @@ export default function ReportPreview({ customer = {}, samples = [] }) {
           <div>{LAB_REPORT_INFO.inchargeLabel}</div>
           <div>{LAB_REPORT_INFO.technicianLabel}</div>
         </div>
-      </div>
       </div>
     </div>
   );

@@ -57,9 +57,6 @@ function SessionApp() {
             </div>
             <div>
               <div className="text-sm font-bold tracking-wide text-navy">ROYALS AQUA LAB</div>
-              <div className="text-[10px] uppercase tracking-wider text-brand-muted">
-                Temporary Session Utility
-              </div>
             </div>
           </button>
 
@@ -85,43 +82,48 @@ function SessionApp() {
         ) : (
           <div className="space-y-6">
             {/* Stepper */}
-            <nav aria-label="Progress" className="card px-4 py-3 sm:px-6">
-              <ol className="flex flex-wrap items-center justify-between gap-2">
+            <nav aria-label="Progress" className="card px-3 py-3 sm:px-6">
+              <ol className="flex items-center justify-between gap-2">
                 {STEPS.map((item, idx) => {
                   const isActive = step === item.num;
                   const isDone = step > item.num;
-                  const canJump = item.num === 1 || (item.num === 2 && customer.name) || (item.num >= 3 && samples.length > 0);
+                  const canJump =
+                    item.num === 1 ||
+                    (item.num === 2 && customer.name) ||
+                    (item.num >= 3 && samples.length > 0);
                   return (
-                    <li key={item.num} className="flex flex-1 items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={!canJump}
-                        onClick={() => canJump && setStep(item.num)}
-                        className="flex items-center gap-2 text-left disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
-                            isActive
-                              ? 'bg-brand-blue text-white'
-                              : isDone
-                              ? 'bg-navy text-white'
-                              : 'bg-[#f1e5e5] text-navy'
-                          }`}
+                    <React.Fragment key={item.num}>
+                      <li className="flex items-center">
+                        <button
+                          type="button"
+                          disabled={!canJump}
+                          onClick={() => canJump && setStep(item.num)}
+                          className="flex items-center gap-2 whitespace-nowrap text-left disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {isDone ? <Check className="h-3.5 w-3.5" /> : item.num}
-                        </span>
-                        <span
-                          className={`hidden text-xs font-semibold sm:inline ${
-                            isActive ? 'text-navy' : 'text-brand-muted'
-                          }`}
-                        >
-                          {item.label}
-                        </span>
-                      </button>
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
+                              isActive
+                                ? 'bg-brand-blue text-white'
+                                : isDone
+                                ? 'bg-navy text-white'
+                                : 'bg-[#f1e5e5] text-navy'
+                            }`}
+                          >
+                            {isDone ? <Check className="h-3.5 w-3.5" /> : item.num}
+                          </span>
+                          <span
+                            className={`hidden text-xs font-semibold sm:inline ${
+                              isActive ? 'text-navy' : 'text-brand-muted'
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                        </button>
+                      </li>
                       {idx < STEPS.length - 1 && (
-                        <div className="hidden h-px flex-1 bg-brand-border md:block" />
+                        <li aria-hidden="true" className="h-px flex-1 bg-brand-border" />
                       )}
-                    </li>
+                    </React.Fragment>
                   );
                 })}
               </ol>

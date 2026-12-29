@@ -298,12 +298,7 @@ export default function StepReadings({ initialSamples = [], onBack, onCalculateN
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-navy">Enter or Upload Water Readings</h2>
-          <p className="text-xs text-brand-muted">
-            Original burette readings are preserved separately from calculated values. Blank cells stay blank (never converted to 0).
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold text-navy">Readings</h2>
 
         <div className="inline-flex rounded-lg border border-brand-border bg-white p-1">
           <button
@@ -557,11 +552,8 @@ export default function StepReadings({ initialSamples = [], onBack, onCalculateN
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#f1e5e5] text-navy">
                 <Upload className="h-6 w-6" />
               </div>
-              <h3 className="text-base font-semibold text-navy">Upload Excel Workbook (.xlsx or .xls)</h3>
-              <p className="mt-1 max-w-md text-xs text-brand-muted">
-                Your file is read strictly in browser memory — never uploaded to any server or stored permanently.
-              </p>
-              <label className="btn-primary mt-5 cursor-pointer">
+              <h3 className="text-sm font-semibold text-navy">Upload Excel (.xlsx / .xls)</h3>
+              <label className="btn-primary mt-4 cursor-pointer">
                 <Upload className="h-4 w-4" />
                 Choose File
                 <input
@@ -582,7 +574,7 @@ export default function StepReadings({ initialSamples = [], onBack, onCalculateN
                   <div>
                     <div className="text-sm font-semibold text-navy">{fileName}</div>
                     <div className="text-xs text-brand-muted">
-                      {sheetNames.length} worksheet(s) • Temporary in-memory copy only
+                      {sheetNames.length} worksheet(s)
                     </div>
                   </div>
                 </div>
@@ -632,7 +624,7 @@ export default function StepReadings({ initialSamples = [], onBack, onCalculateN
                 <div className="flex items-center gap-2 rounded-lg border border-brand-border bg-[#f1e5e5]/70 px-4 py-3 text-xs text-navy">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-blue" />
                   <span>
-                    Detected the single-sample <strong>Calcul.</strong> worksheet layout — reading F2 (CO3), I2 (HCO3), F10 (TH), I10 (CaH), C18 (TAN), F18 (pH), and F19 (Temp).
+                    Detected <strong>Calcul.</strong> sheet (F2, I2, F10, I10, C18, F18, F19).
                   </span>
                 </div>
               ) : (

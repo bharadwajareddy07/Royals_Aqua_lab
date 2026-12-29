@@ -39,10 +39,7 @@ export default function StepReview({ samples, onChangeSamples, onBack, onNext })
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-navy">Review &amp; Edit Calculated Results</h2>
-        <p className="text-xs text-brand-muted">
-          Review every parameter below before generating the report. Original burette readings remain intact, and you can adjust any final value.
-        </p>
+        <h2 className="text-lg font-semibold text-navy">Review Results</h2>
       </div>
 
       {allWarnings.length > 0 && (
@@ -62,7 +59,7 @@ export default function StepReview({ samples, onChangeSamples, onBack, onNext })
       {/* Original Burette Inputs Summary */}
       <div className="card overflow-hidden">
         <div className="border-b border-brand-border bg-[#f1e5e5]/60 px-4 py-2.5 text-xs font-semibold text-navy">
-          Original Input Readings (Read-Only Reference)
+          Input Readings
         </div>
         {/* Desktop read-only table */}
         <div className="hidden overflow-x-auto md:block">
@@ -129,7 +126,7 @@ export default function StepReview({ samples, onChangeSamples, onBack, onNext })
       <div className="card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-border px-4 py-3">
           <span className="text-xs font-semibold text-navy">
-            Final Report Values (Editable Before PDF Export)
+            Calculated Values
           </span>
           <span className="inline-flex items-center gap-1.5 text-[11px] text-brand-muted">
             <span className="h-2.5 w-2.5 rounded-sm border border-red-300 bg-red-50" />

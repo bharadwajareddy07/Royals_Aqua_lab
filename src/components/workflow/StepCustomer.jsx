@@ -34,11 +34,8 @@ export default function StepCustomer({ value, onSaveNext }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="card mx-auto max-w-2xl p-6 sm:p-8">
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold text-navy">Customer &amp; Sample Details</h2>
-        <p className="mt-1 text-xs text-brand-muted">
-          These details appear at the top of the Water Analysis Report PDF. Nothing is saved to a server or browser storage.
-        </p>
+      <div className="mb-5">
+        <h2 className="text-lg font-semibold text-navy">Customer Details</h2>
       </div>
 
       <div className="space-y-4">
@@ -92,12 +89,12 @@ export default function StepCustomer({ value, onSaveNext }) {
         </div>
 
         <div>
-          <label className="label-text">Remarks &amp; Recommendations (Optional)</label>
+          <label className="label-text">Remarks (Optional)</label>
           <textarea
             rows={3}
             {...register('remarks')}
             className="input-field"
-            placeholder="You can also add or edit remarks during the final preview step."
+            placeholder="Observations or recommendations"
           />
         </div>
       </div>
