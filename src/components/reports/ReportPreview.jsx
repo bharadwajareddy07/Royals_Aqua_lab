@@ -149,10 +149,10 @@ export default function ReportPreview({ customer = {}, samples = [] }) {
         </table>
 
         {/* Remarks */}
-        <div className="mt-6 min-h-[60px]">
-          <div className="text-xs font-bold text-[#C00000]">Remarks and recommendation:-</div>
+        <div className="mt-6 min-h-[60px] text-xs">
+          <span className="font-bold text-[#C00000]">Remarks and recommendation:-</span>
           {customer.remarks && (
-            <p className="mt-1.5 whitespace-pre-wrap text-xs text-black">{customer.remarks}</p>
+            <span className="whitespace-pre-wrap text-black"> {customer.remarks}</span>
           )}
         </div>
 

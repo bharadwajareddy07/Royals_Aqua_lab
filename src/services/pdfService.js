@@ -293,17 +293,36 @@ export async function generateWaterAnalysisPdf({ customer = {}, samples = [] }) 
     footerY = margin + 12;
   }
 
+  const remarksLabel = 'Remarks and recommendation:-';
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
   doc.setTextColor(192, 0, 0);
-  doc.text('Remarks and recommendation:-', margin + 2, footerY);
+  doc.text(remarksLabel, margin + 2, footerY);
 
   if (customer.remarks && customer.remarks.trim()) {
+    const labelWidth = doc.getTextWidth(remarksLabel);
+    const remarksStartX = margin + 2 + labelWidth + 2;
+    const firstLineMaxWidth = pageWidth - margin - 4 - remarksStartX;
+
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(32, 43, 56);
-    const splitRemarks = doc.splitTextToSize(customer.remarks.trim(), innerWidth - 8);
-    doc.text(splitRemarks, margin + 4, footerY + 6.5);
+
+    const paragraphs = customer.remarks.trim().split('\n');
+    const firstPara = paragraphs[0] || '';
+    const firstWrapped = doc.splitTextToSize(firstPara, firstLineMaxWidth);
+    const firstLine = firstWrapped[0] || '';
+    doc.text(firstLine, remarksStartX, footerY);
+
+    const remainingFirstPara = firstPara.slice(firstLine.length).trimStart();
+    const restText = [remainingFirstPara, ...paragraphs.slice(1)]
+      .filter((part) => part.length > 0)
+      .join('\n');
+
+    if (restText) {
+      const splitRest = doc.splitTextToSize(restText, innerWidth - 4);
+      doc.text(splitRest, margin + 2, footerY + 5.5);
+    }
   }
 
   const sigY = Math.max(footerY + 28, pageHeight - 30);
