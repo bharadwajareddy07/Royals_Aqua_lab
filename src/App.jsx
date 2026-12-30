@@ -33,20 +33,55 @@ function SessionApp() {
   const [samples, setSamples] = useState([]);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true
+    );
+  });
 
   useEffect(() => {
+    const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+
+    const onDisplayModeChange = (e) => {
+      if (e.matches) {
+        setIsInstalled(true);
+        setInstallPrompt(null);
+      }
+    };
+
     const onBeforeInstall = (e) => {
       e.preventDefault();
-      setInstallPrompt(e);
+      if (!isInstalled) {
+        setInstallPrompt(e);
+      }
     };
+
+    const onAppInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+    };
+
+    standaloneQuery.addEventListener?.('change', onDisplayModeChange);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-  }, []);
+    window.addEventListener('appinstalled', onAppInstalled);
+
+    return () => {
+      standaloneQuery.removeEventListener?.('change', onDisplayModeChange);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, [isInstalled]);
 
   const handleInstallApp = async () => {
     if (!installPrompt) return;
     installPrompt.prompt();
-    await installPrompt.userChoice;
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setIsInstalled(true);
+    }
     setInstallPrompt(null);
   };
 
@@ -80,7 +115,7 @@ function SessionApp() {
           </button>
 
           <div className="flex items-center gap-2">
-            {installPrompt && (
+            {!isInstalled && installPrompt && (
               <button
                 type="button"
                 onClick={handleInstallApp}
