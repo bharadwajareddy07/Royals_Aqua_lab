@@ -7,9 +7,9 @@ import { useToast } from '../../hooks/useToast.jsx';
 export default function StepPreview({ customer, onUpdateRemarks, samples, onBack }) {
   const toast = useToast();
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     try {
-      const { blob, fileName } = generateWaterAnalysisPdf({ customer, samples });
+      const { blob, fileName } = await generateWaterAnalysisPdf({ customer, samples });
       triggerDownload(blob, fileName);
       toast.success(`Downloaded ${fileName}`);
     } catch (err) {
@@ -17,9 +17,9 @@ export default function StepPreview({ customer, onUpdateRemarks, samples, onBack
     }
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     try {
-      const { blob, fileName } = generateWaterAnalysisPdf({ customer, samples });
+      const { blob, fileName } = await generateWaterAnalysisPdf({ customer, samples });
       const url = URL.createObjectURL(blob);
       const win = window.open(url, '_blank');
       if (win) {

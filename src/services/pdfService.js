@@ -23,11 +23,34 @@ function displayVal(val) {
   return String(val);
 }
 
+function loadLogoDataUrl() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/png'));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = '/logo.png';
+  });
+}
+
 /**
  * Generates an A4 Landscape PDF reproducing Basic Report.docx layout verbatim.
  * Runs 100% in browser memory with zero storage or backend.
  */
-export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
+export async function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
+  const logoDataUrl = await loadLogoDataUrl();
   const doc = new jsPDF({
     orientation: 'landscape',
     unit: 'mm',
@@ -48,6 +71,9 @@ export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
   drawFrame();
 
   // Laboratory Header (matching Basic Report.docx)
+  if (logoDataUrl) {
+    doc.addImage(logoDataUrl, 'PNG', margin + 4, margin, 26, 26);
+  }
   let y = margin + 7;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(22);
@@ -56,7 +82,7 @@ export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
 
   // Subtitle banner (matching Basic Report.docx)
   y += 4;
-  const bannerW = innerWidth - 40;
+  const bannerW = logoDataUrl ? innerWidth - 76 : innerWidth - 40;
   const bannerX = (pageWidth - bannerW) / 2;
   doc.setFillColor(79, 129, 189);
   doc.setDrawColor(36, 91, 131);

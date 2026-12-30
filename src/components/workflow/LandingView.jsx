@@ -4,7 +4,6 @@ import {
   FileSpreadsheet,
   Calculator,
   FileDown,
-  Droplets,
 } from 'lucide-react';
 
 export default function LandingView({ onStart }) {
@@ -28,9 +27,11 @@ export default function LandingView({ onStart }) {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col items-center px-4 py-14 text-center sm:py-24">
-      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-navy text-white">
-        <Droplets className="h-6 w-6 text-[#f1e5e5]" />
-      </div>
+      <img
+        src="/logo.png"
+        alt="Royals Marine Food"
+        className="mb-4 h-36 w-36 object-contain drop-shadow-sm sm:h-40 sm:w-40"
+      />
 
       <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
         Water Analysis Calculator
