@@ -23,11 +23,34 @@ function displayVal(val) {
   return String(val);
 }
 
+function loadLogoDataUrl() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/png'));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = '/logo.png';
+  });
+}
+
 /**
  * Generates an A4 Landscape PDF reproducing Basic Report.docx layout verbatim.
  * Runs 100% in browser memory with zero storage or backend.
  */
-export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
+export async function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
+  const logoDataUrl = await loadLogoDataUrl();
   const doc = new jsPDF({
     orientation: 'landscape',
     unit: 'mm',
@@ -48,6 +71,9 @@ export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
   drawFrame();
 
   // Laboratory Header (matching Basic Report.docx)
+  if (logoDataUrl) {
+    doc.addImage(logoDataUrl, 'PNG', margin + 4, margin, 26, 26);
+  }
   let y = margin + 7;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(22);
@@ -56,7 +82,7 @@ export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
 
   // Subtitle banner (matching Basic Report.docx)
   y += 4;
-  const bannerW = innerWidth - 40;
+  const bannerW = logoDataUrl ? innerWidth - 76 : innerWidth - 40;
   const bannerX = (pageWidth - bannerW) / 2;
   doc.setFillColor(79, 129, 189);
   doc.setDrawColor(36, 91, 131);
@@ -267,17 +293,36 @@ export function generateWaterAnalysisPdf({ customer = {}, samples = [] }) {
     footerY = margin + 12;
   }
 
+  const remarksLabel = 'Remarks and recommendation:-';
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10.5);
   doc.setTextColor(192, 0, 0);
-  doc.text('Remarks and recommendation:-', margin + 2, footerY);
+  doc.text(remarksLabel, margin + 2, footerY);
 
   if (customer.remarks && customer.remarks.trim()) {
+    const labelWidth = doc.getTextWidth(remarksLabel);
+    const remarksStartX = margin + 2 + labelWidth + 2;
+    const firstLineMaxWidth = pageWidth - margin - 4 - remarksStartX;
+
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(32, 43, 56);
-    const splitRemarks = doc.splitTextToSize(customer.remarks.trim(), innerWidth - 8);
-    doc.text(splitRemarks, margin + 4, footerY + 6.5);
+
+    const paragraphs = customer.remarks.trim().split('\n');
+    const firstPara = paragraphs[0] || '';
+    const firstWrapped = doc.splitTextToSize(firstPara, firstLineMaxWidth);
+    const firstLine = firstWrapped[0] || '';
+    doc.text(firstLine, remarksStartX, footerY);
+
+    const remainingFirstPara = firstPara.slice(firstLine.length).trimStart();
+    const restText = [remainingFirstPara, ...paragraphs.slice(1)]
+      .filter((part) => part.length > 0)
+      .join('\n');
+
+    if (restText) {
+      const splitRest = doc.splitTextToSize(restText, innerWidth - 4);
+      doc.text(splitRest, margin + 2, footerY + 5.5);
+    }
   }
 
   const sigY = Math.max(footerY + 28, pageHeight - 30);

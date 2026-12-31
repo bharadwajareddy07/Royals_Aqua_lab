@@ -21,11 +21,16 @@ export default function ReportPreview({ customer = {}, samples = [] }) {
     <div className="max-w-full overflow-x-auto rounded-lg border border-brand-border bg-brand-bg p-2 sm:p-3">
       <div className="mx-auto min-w-[960px] border-2 border-black bg-white p-5 text-black">
         {/* Branding Header */}
-        <div className="text-center">
+        <div className="relative text-center">
+          <img
+            src="/logo.png"
+            alt="Royals Marine Food"
+            className="absolute left-2 top-0 h-24 w-24 object-contain"
+          />
           <div className="text-2xl font-extrabold tracking-wide text-[#142B45]">
             {LAB_REPORT_INFO.labName}
           </div>
-          <div className="mx-auto mt-1.5 max-w-[820px] border border-[#245B83] bg-[#4F81BD] px-4 py-1.5 text-sm font-bold tracking-wide text-white">
+          <div className="mx-auto mt-1.5 max-w-[720px] border border-[#245B83] bg-[#4F81BD] px-4 py-1.5 text-sm font-bold tracking-wide text-white">
             {LAB_REPORT_INFO.subtitle}
           </div>
           <div className="mt-2.5 text-xs font-bold underline">
@@ -144,10 +149,10 @@ export default function ReportPreview({ customer = {}, samples = [] }) {
         </table>
 
         {/* Remarks */}
-        <div className="mt-6 min-h-[60px]">
-          <div className="text-xs font-bold text-[#C00000]">Remarks and recommendation:-</div>
+        <div className="mt-6 min-h-[60px] text-xs">
+          <span className="font-bold text-[#C00000]">Remarks and recommendation:-</span>
           {customer.remarks && (
-            <p className="mt-1.5 whitespace-pre-wrap text-xs text-black">{customer.remarks}</p>
+            <span className="whitespace-pre-wrap text-black"> {customer.remarks}</span>
           )}
         </div>
 

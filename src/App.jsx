@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Droplets, RotateCcw, Check, Download } from 'lucide-react';
+import { RotateCcw, Check, Download } from 'lucide-react';
 import { ToastProvider, useToast } from './hooks/useToast.jsx';
 import LandingView from './components/workflow/LandingView.jsx';
 import StepCustomer from './components/workflow/StepCustomer.jsx';
@@ -104,9 +104,11 @@ function SessionApp() {
             onClick={() => setStarted(false)}
             className="flex items-center gap-2.5 text-left"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy text-white">
-              <Droplets className="h-5 w-5 text-[#f1e5e5]" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Royals Marine Food"
+              className="h-10 w-10 object-contain"
+            />
             <div>
               <div className="text-sm font-bold tracking-wide text-navy">ROYALS AQUA LAB</div>
             </div>
